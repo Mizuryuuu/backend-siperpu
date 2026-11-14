@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
-
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
-});
-
-require __DIR__.'/settings.php';
+// Backend ini hanya menyediakan REST API (lihat routes/api.php).
+// Tampilan web ada di folder frontend/ (React).
+Route::get('/', fn () => response()->json([
+    'aplikasi' => 'SIPERPU API',
+    'status' => 'berjalan',
+    'dokumentasi' => 'Lihat README.md dan routes/api.php',
+]));
