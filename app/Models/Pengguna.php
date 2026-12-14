@@ -16,7 +16,9 @@ class Pengguna extends Authenticatable
     use HasApiTokens, Notifiable;
 
     public const ROLE_ANGGOTA = 'anggota';
+
     public const ROLE_PETUGAS = 'petugas';
+
     public const ROLE_KEPALA = 'kepala';
 
     protected $table = 'pengguna';

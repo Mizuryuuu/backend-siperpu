@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\NotifikasiPerpustakaan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
@@ -9,8 +10,11 @@ use Illuminate\Support\Facades\DB;
 class Reservasi extends Model
 {
     public const STATUS_MENGANTRE = 'mengantre';
+
     public const STATUS_SIAP_DIAMBIL = 'siap_diambil';
+
     public const STATUS_SELESAI = 'selesai';
+
     public const STATUS_KEDALUWARSA = 'kedaluwarsa';
 
     protected $table = 'reservasi';
@@ -64,6 +68,11 @@ class Reservasi extends Model
 
             foreach ($lewat as $reservasi) {
                 $reservasi->update(['status' => self::STATUS_KEDALUWARSA]);
+                $reservasi->anggota?->beriTahu(
+                    NotifikasiPerpustakaan::RESERVASI_KEDALUWARSA,
+                    'Reservasi kedaluwarsa',
+                    "Buku \"{$reservasi->buku?->judul}\" tidak diambil sampai batas waktu, jadi diberikan ke antrean berikutnya.",
+                );
                 $reservasi->eksemplar?->lepaskan();
             }
         });

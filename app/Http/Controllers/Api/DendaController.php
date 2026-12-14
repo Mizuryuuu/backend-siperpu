@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Denda;
+use App\Notifications\NotifikasiPerpustakaan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -121,6 +122,12 @@ class DendaController extends Controller
                 'metode_bayar' => $data['metode_bayar'],
                 'uang_diterima' => $diterima,
             ]);
+
+            $denda->anggota?->beriTahu(
+                NotifikasiPerpustakaan::DENDA_LUNAS,
+                'Denda lunas',
+                'Pembayaran denda Rp '.number_format($total, 0, ',', '.').' sudah diterima. Terima kasih.',
+            );
 
             return $denda;
         });

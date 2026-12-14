@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Buku;
 use App\Models\SumbanganBuku;
+use App\Notifications\NotifikasiPerpustakaan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -156,6 +157,12 @@ class SumbanganController extends Controller
                 'tgl_verifikasi' => now(),
             ]);
 
+            $sumbangan->anggota?->beriTahu(
+                NotifikasiPerpustakaan::SUMBANGAN_DISETUJUI,
+                'Sumbangan disetujui',
+                "Terima kasih! {$sumbangan->jumlah} eksemplar \"{$sumbangan->judul}\" sudah masuk katalog.",
+            );
+
             return $sumbangan;
         });
 
@@ -182,6 +189,12 @@ class SumbanganController extends Controller
                 'tgl_verifikasi' => now(),
                 'alasan_penolakan' => $data['alasan_penolakan'],
             ]);
+
+            $sumbangan->anggota?->beriTahu(
+                NotifikasiPerpustakaan::SUMBANGAN_DITOLAK,
+                'Sumbangan ditolak',
+                "Sumbangan \"{$sumbangan->judul}\" ditolak. Alasan: {$data['alasan_penolakan']}",
+            );
 
             return $sumbangan;
         });

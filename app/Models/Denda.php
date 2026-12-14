@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Denda extends Model
 {
     public const BELUM = 'belum';
+
     public const LUNAS = 'lunas';
 
     protected $table = 'denda';

@@ -11,6 +11,7 @@ use App\Models\Peminjaman;
 use App\Models\Pengembalian;
 use App\Models\Petugas;
 use App\Models\Reservasi;
+use App\Notifications\NotifikasiPerpustakaan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -246,6 +247,13 @@ class SirkulasiController extends Controller
             ]);
             $peminjaman->eksemplar()->update(['status' => EksemplarBuku::STATUS_DIPINJAM]);
 
+            $peminjaman->anggota->beriTahu(
+                NotifikasiPerpustakaan::PINJAM_DISETUJUI,
+                'Pengajuan pinjam disetujui',
+                'Buku "'.$this->judulBuku($peminjaman).'" tercatat dipinjam. Jatuh tempo '
+                    .$peminjaman->tgl_jatuh_tempo->format('d-m-Y').'. Ambil bukunya di meja petugas.',
+            );
+
             return $peminjaman;
         });
 
@@ -276,6 +284,12 @@ class SirkulasiController extends Controller
                 'alasan_penolakan' => $data['alasan_penolakan'],
             ]);
             $peminjaman->eksemplar->each->lepaskan();
+
+            $peminjaman->anggota->beriTahu(
+                NotifikasiPerpustakaan::PINJAM_DITOLAK,
+                'Pengajuan pinjam ditolak',
+                'Pengajuan untuk "'.$this->judulBuku($peminjaman).'" ditolak. Alasan: '.$data['alasan_penolakan'],
+            );
 
             return $peminjaman;
         });
@@ -387,6 +401,13 @@ class SirkulasiController extends Controller
                     'status_bayar' => Denda::BELUM,
                 ]);
                 $denda->detail()->createMany($rincian);
+
+                $peminjaman->anggota->beriTahu(
+                    NotifikasiPerpustakaan::DENDA_DIKENAKAN,
+                    'Anda dikenai denda',
+                    'Denda Rp '.number_format((float) $denda->total_denda, 0, ',', '.')
+                        .' untuk pengembalian "'.$this->judulBuku($peminjaman).'". Bayar di meja petugas.',
+                );
             }
 
             $peminjaman->update(['status_pinjam' => Peminjaman::STATUS_DIKEMBALIKAN]);
@@ -415,6 +436,12 @@ class SirkulasiController extends Controller
         }
 
         return $peminjaman;
+    }
+
+    /** Judul buku dalam satu transaksi, dipisah koma (untuk teks notifikasi). */
+    private function judulBuku(Peminjaman $peminjaman): string
+    {
+        return $peminjaman->eksemplar()->with('buku:id_buku,judul')->get()->pluck('buku.judul')->implode(', ');
     }
 
     private function petugas(Request $request): Petugas

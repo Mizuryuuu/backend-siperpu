@@ -15,6 +15,8 @@ return [
     'numeric' => ':attribute harus berupa angka.',
     'required_if' => ':attribute wajib diisi.',
     'url' => ':attribute harus berupa alamat URL yang valid.',
+    'after_or_equal' => ':attribute harus tanggal yang sama atau setelah :date.',
+    'date' => ':attribute harus berupa tanggal yang valid.',
     'alpha_dash' => ':attribute hanya boleh berisi huruf, angka, strip, dan garis bawah.',
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
     'email' => ':attribute harus berupa alamat email yang valid.',

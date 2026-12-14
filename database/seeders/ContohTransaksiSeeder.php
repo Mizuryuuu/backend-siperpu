@@ -28,8 +28,10 @@ class ContohTransaksiSeeder extends Seeder
         // 1) Ahmad sedang meminjam Laskar Pelangi (normal)
         $this->pinjam($ahmad, $petugas, 'Laskar Pelangi', Peminjaman::STATUS_DIPINJAM, now()->subDays(3));
 
-        // 2) Budi terlambat mengembalikan Laut Bercerita (satu-satunya eksemplar -> stok habis)
-        $this->pinjam($budi, $petugas, 'Laut Bercerita', Peminjaman::STATUS_TERLAMBAT, now()->subDays(20));
+        // 2) Budi terlambat mengembalikan Laut Bercerita (satu-satunya eksemplar -> stok habis).
+        //    Disimpan sebagai "dipinjam" yang sudah lewat jatuh tempo: sistem sendiri yang
+        //    menandainya "terlambat" dan mengirim notifikasi saat daftar pinjaman dibuka.
+        $this->pinjam($budi, $petugas, 'Laut Bercerita', Peminjaman::STATUS_DIPINJAM, now()->subDays(20));
 
         // 3) Rina mengajukan pinjam Atomic Habits, belum diverifikasi petugas
         $eksemplar = $this->eksemplarTersedia('Atomic Habits');

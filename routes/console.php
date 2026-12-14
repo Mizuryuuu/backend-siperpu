@@ -1,8 +1,4 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Tempat perintah Artisan buatan sendiri (php artisan nama-perintah).
+// Belum ada perintah khusus; file ini tetap ada karena dimuat oleh bootstrap/app.php.

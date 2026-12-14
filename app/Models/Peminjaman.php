@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\NotifikasiPerpustakaan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -14,10 +15,15 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Peminjaman extends Model
 {
     public const STATUS_DIAJUKAN = 'diajukan';
+
     public const STATUS_DISETUJUI = 'disetujui';
+
     public const STATUS_DITOLAK = 'ditolak';
+
     public const STATUS_DIPINJAM = 'dipinjam';
+
     public const STATUS_DIKEMBALIKAN = 'dikembalikan';
+
     public const STATUS_TERLAMBAT = 'terlambat';
 
     /** Status yang masih memakai kuota pinjam anggota. */
@@ -84,10 +90,27 @@ class Peminjaman extends Model
      */
     public static function tandaiTerlambat(): void
     {
-        static::query()
+        $baruTerlambat = static::query()
             ->where('status_pinjam', self::STATUS_DIPINJAM)
             ->whereDate('tgl_jatuh_tempo', '<', today()->toDateString())
-            ->update(['status_pinjam' => self::STATUS_TERLAMBAT]);
+            ->with(['anggota.pengguna', 'eksemplar.buku:id_buku,judul'])
+            ->get();
+
+        foreach ($baruTerlambat as $peminjaman) {
+            // Update bersyarat: jika permintaan lain sudah mengubahnya duluan, notifikasi tidak dobel.
+            $berubah = static::whereKey($peminjaman->getKey())
+                ->where('status_pinjam', self::STATUS_DIPINJAM)
+                ->update(['status_pinjam' => self::STATUS_TERLAMBAT]);
+
+            if ($berubah) {
+                $judul = $peminjaman->eksemplar->pluck('buku.judul')->implode(', ');
+                $peminjaman->anggota?->beriTahu(
+                    NotifikasiPerpustakaan::PINJAM_TERLAMBAT,
+                    'Pinjaman terlambat',
+                    "Buku \"{$judul}\" sudah melewati jatuh tempo {$peminjaman->tgl_jatuh_tempo->format('d-m-Y')}. Segera kembalikan; denda Rp 5.000 per hari per buku.",
+                );
+            }
+        }
     }
 
     public function anggota(): BelongsTo

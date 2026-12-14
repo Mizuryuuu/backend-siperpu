@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\NotifikasiPerpustakaan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -34,6 +35,20 @@ class Anggota extends Model
     public function peminjaman(): HasMany
     {
         return $this->hasMany(Peminjaman::class, 'id_anggota', 'id_anggota');
+    }
+
+    /**
+     * Nomor anggota untuk akun baru: AG-<tahun>-<id pengguna 4 digit>.
+     */
+    public static function nomorBaru(Pengguna $pengguna): string
+    {
+        return 'AG-'.now()->format('Y').'-'.str_pad((string) $pengguna->id_pengguna, 4, '0', STR_PAD_LEFT);
+    }
+
+    /** Kirim notifikasi di dalam aplikasi ke akun anggota ini. */
+    public function beriTahu(string $jenis, string $judul, string $pesan): void
+    {
+        $this->pengguna?->notify(new NotifikasiPerpustakaan($jenis, $judul, $pesan));
     }
 
     /**

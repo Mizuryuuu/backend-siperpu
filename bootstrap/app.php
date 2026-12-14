@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CekRole;
+use App\Http\Middleware\PaksaJson;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Semua request /api dianggap meminta JSON (header Accept jadi opsional).
+        $middleware->api(prepend: [PaksaJson::class]);
+
         // Dipakai di routes/api.php, contoh: ->middleware('role:petugas')
         $middleware->alias([
             'role' => CekRole::class,

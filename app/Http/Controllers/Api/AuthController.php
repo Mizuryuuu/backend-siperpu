@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Anggota;
 use App\Models\Pengguna;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class AuthController extends Controller
             ]);
 
             $pengguna->anggota()->create([
-                'no_anggota' => 'AG-'.now()->format('Y').'-'.str_pad((string) $pengguna->id_pengguna, 4, '0', STR_PAD_LEFT),
+                'no_anggota' => Anggota::nomorBaru($pengguna),
                 'tgl_daftar' => now()->toDateString(),
                 'status_anggota' => 'aktif',
             ]);
@@ -64,6 +65,12 @@ class AuthController extends Controller
         if (! $pengguna || ! Hash::check($data['password'], $pengguna->password)) {
             throw ValidationException::withMessages([
                 'login' => ['Email/username atau kata sandi salah.'],
+            ]);
+        }
+
+        if ($pengguna->role === Pengguna::ROLE_ANGGOTA && $pengguna->anggota?->status_anggota === 'tidak_aktif') {
+            throw ValidationException::withMessages([
+                'login' => ['Keanggotaan Anda tidak aktif. Hubungi petugas perpustakaan.'],
             ]);
         }
 
